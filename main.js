@@ -67,9 +67,19 @@ window.addEventListener("keyup", (e) => {
   keys[e.code] = false;
 });
 
-const camOffset = new THREE.Vector3(0, 5, 10);
+const initialCamOffset = new THREE.Vector3(0, 5, 7);
 const camSpherical = new THREE.Spherical();
-camSpherical.setFromVector3(camOffset);
+camSpherical.setFromVector3(initialCamOffset);
+
+let targetRadius = camSpherical.radius;
+const minRadius = 4;
+const maxRadius = 8.75;
+
+window.addEventListener("wheel", (e) => {
+  const delta = e.deltaY * 0.02;
+  targetRadius = THREE.MathUtils.clamp(targetRadius + delta, minRadius, maxRadius);
+});
+
 let isRotating = false;
 window.addEventListener("contextmenu", (e) => e.preventDefault());
 window.addEventListener("mousedown", (e) => {
@@ -156,7 +166,6 @@ function moveBall(delta) {
     }
   }
 
-  // 75 100
   const targetFOV = 75 + sprintLerp * 25;
   camera.fov = THREE.MathUtils.lerp(camera.fov, targetFOV, Math.min(1, delta / 0.3));
   camera.updateProjectionMatrix();
@@ -176,7 +185,9 @@ function animate() {
   ballMesh.position.copy(ballBody.position);
   ballMesh.quaternion.copy(ballBody.quaternion);
 
-  let offset = new THREE.Vector3().setFromSpherical(camSpherical);
+  camSpherical.radius = THREE.MathUtils.lerp(camSpherical.radius, targetRadius, 0.12);
+
+  const offset = new THREE.Vector3().setFromSpherical(camSpherical);
   let desiredPos = ballMesh.position.clone().add(offset);
   if (desiredPos.y < minCamHeight) desiredPos.y = minCamHeight;
   camera.position.copy(desiredPos);
