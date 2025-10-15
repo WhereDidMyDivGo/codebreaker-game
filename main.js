@@ -101,22 +101,7 @@ let sprintLerp = 0;
 let stamina = 1;
 let regenTimer = 0;
 
-const staminaBar = document.createElement("div");
-staminaBar.style.position = "absolute";
-staminaBar.style.left = "20px";
-staminaBar.style.bottom = "20px";
-staminaBar.style.width = "100px";
-staminaBar.style.height = "6px";
-staminaBar.style.background = "rgba(255,255,255,0.2)";
-staminaBar.style.border = "1px solid rgba(255,255,255,0.5)";
-staminaBar.style.zIndex = "10";
-document.body.appendChild(staminaBar);
-
-const staminaFill = document.createElement("div");
-staminaFill.style.height = "100%";
-staminaFill.style.width = "100%";
-staminaFill.style.background = "#ffffff";
-staminaBar.appendChild(staminaFill);
+const staminaFill = document.querySelector(".stamina-fill");
 
 function moveBall(delta) {
   const walkForce = 5;
