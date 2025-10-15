@@ -48,6 +48,28 @@ const ballMat = new THREE.MeshStandardMaterial({ color: 0x9b00ff, emissive: 0x9b
 const ballMesh = new THREE.Mesh(ballGeo, ballMat);
 scene.add(ballMesh);
 
+// Sprint particle system
+const particleCount = 50;
+const particles = new THREE.BufferGeometry();
+const positions = new Float32Array(particleCount * 3);
+const velocities = [];
+for (let i = 0; i < particleCount; i++) {
+  positions[i * 3] = 0;
+  positions[i * 3 + 1] = 0;
+  positions[i * 3 + 2] = 0;
+  velocities.push(new THREE.Vector3());
+}
+particles.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+const particleMat = new THREE.PointsMaterial({
+  color: 0x9b00ff,
+  size: 0.15,
+  transparent: true,
+  opacity: 1.0,
+});
+const particleSystem = new THREE.Points(particles, particleMat);
+particleSystem.frustumCulled = false;
+scene.add(particleSystem);
+
 const ballBody = new CANNON.Body({
   mass: 1,
   shape: new CANNON.Sphere(0.5),
@@ -170,6 +192,27 @@ function animate() {
 
   ballMesh.position.copy(ballBody.position);
   ballMesh.quaternion.copy(ballBody.quaternion);
+
+  if (sprintLerp > 0.1) {
+    const positions = particleSystem.geometry.attributes.position.array;
+    for (let i = 0; i < particleCount; i++) {
+      if (Math.random() < 0.2) {
+        const offset = new THREE.Vector3((Math.random() - 0.5) * 1.0, (Math.random() - 0.5) * 1.0, (Math.random() - 0.5) * 1.0);
+        positions[i * 3] = ballMesh.position.x + offset.x;
+        positions[i * 3 + 1] = ballMesh.position.y + offset.y;
+        positions[i * 3 + 2] = ballMesh.position.z + offset.z;
+        velocities[i].set((Math.random() - 0.5) * 2, Math.random() * 2, (Math.random() - 0.5) * 2);
+      }
+      positions[i * 3] += velocities[i].x * delta;
+      positions[i * 3 + 1] += velocities[i].y * delta;
+      positions[i * 3 + 2] += velocities[i].z * delta;
+      velocities[i].multiplyScalar(0.9999999999);
+    }
+    particleSystem.geometry.attributes.position.needsUpdate = true;
+    particleMat.opacity = sprintLerp * 1;
+  } else {
+    particleMat.opacity = 0;
+  }
 
   camSpherical.radius = THREE.MathUtils.lerp(camSpherical.radius, targetRadius, 0.12);
 
